@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Rekomendasi Tempat Belajar Mahasiswa - Tembalang</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <i class="fas fa-map-location-dot"></i>
+                <span>Rekomendasi Tempat Belajar</span>
+            </div>
+            <div class="nav-menu">
+                <a href="#" onclick="scrollToSection('home')" class="nav-link">Beranda</a>
+                <a href="#" onclick="scrollToSection('recommendations')" class="nav-link">Rekomendasi</a>
+                <a href="#" onclick="scrollToSection('nearby')" class="nav-link">Terdekat</a>
+                <a href="#" onclick="scrollToSection('filters')" class="nav-link">Filter</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <img class="header-photo" src="https://share.google/mQuNs6M45xIuB8cZZ" alt="Header Photo">
+                <h1>Sistem Rekomendasi Tempat Belajar Mahasiswa</h1>
+                <p>Temukan tempat belajar terbaik di area Tembalang berdasarkan preferensi dan lokasi Anda</p>
+                <p class="subtitle">📍 Berbasis Preferensi dan Lokasi - Area Tembalang, Semarang</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container main-container">
+        <!-- Recommendation Panel -->
+        <section id="recommendations" class="panel">
+            <div class="section-title">
+                <h2><i class="fas fa-star"></i> Dapatkan Rekomendasi</h2>
+                <p>Atur preferensi Anda dan dapatkan rekomendasi tempat belajar terbaik</p>
+            </div>
+
+            <div class="content-grid">
+                <!-- Preferences Form -->
+                <div class="preferences-form">
+                    <h3>Preferensi Anda</h3>
+                    
+                    <!-- Location -->
+                    <div class="form-group">
+                        <label>📍 Lokasi Anda</label>
+                        <select id="presetLocation" onchange="updatePresetLocation()">
+                            <option value="">Pilih Lokasi Preset</option>
+                            <option value="undip">UNDIP Tembalang</option>
+                            <option value="prof_hamka">Jl. Prof. Hamka</option>
+                            <option value="soekarno_hatta">Jl. Soekarno-Hatta</option>
+                        </select>
+                        <div class="or-text">ATAU</div>
+                    </div>
+
+                    <!-- Manual Location -->
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label>Latitude</label>
+                            <input type="number" id="latitude" value="-7.0720" step="0.0001" placeholder="-7.0720">
+                        </div>
+                        <div class="form-group half">
+                            <label>Longitude</label>
+                            <input type="number" id="longitude" value="110.4090" step="0.0001" placeholder="110.4090">
+                        </div>
+                    </div>
+
+                    <!-- Noise Level -->
+                    <div class="form-group">
+                        <label>🔇 Tingkat Kebisingan</label>
+                        <select id="noiseLevel">
+                            <option value="sangat_senyap">Sangat Senyap (1-3)</option>
+                            <option value="senyap">Senyap (3-5)</option>
+                            <option value="sedang" selected>Sedang (5-7)</option>
+                            <option value="ramai">Ramai (7-9)</option>
+                            <option value="sangat_ramai">Sangat Ramai (9-10)</option>
+                        </select>
+                    </div>
+
+                    <!-- Internet Speed -->
+                    <div class="form-group">
+                        <label>⚡ Kecepatan Internet</label>
+                        <select id="internetSpeed">
+                            <option value="tidak_perlu">Tidak Perlu</option>
+                            <option value="lambat">Lambat (1-3)</option>
+                            <option value="sedang" selected>Sedang (4-6)</option>
+                            <option value="cepat">Cepat (7-8)</option>
+                            <option value="sangat_cepat">Sangat Cepat (9-10)</option>
+                        </select>
+                    </div>
+
+                    <!-- Time Preference -->
+                    <div class="form-group">
+                        <label>🕐 Waktu Belajar</label>
+                        <select id="preferredTime">
+                            <option value="pagi">Pagi (06:00-11:00)</option>
+                            <option value="siang">Siang (11:00-17:00)</option>
+                            <option value="malam">Malam (17:00-23:00)</option>
+                            <option value="seharian" selected>Seharian</option>
+                        </select>
+                    </div>
+
+                    <!-- Budget -->
+                    <div class="form-group">
+                        <label>💰 Budget Maksimal (Rp)</label>
+                        <input type="number" id="maxBudget" value="50000" min="0" step="5000">
+                    </div>
+
+                    <!-- Comfort Level -->
+                    <div class="form-group">
+                        <label>🪑 Tingkat Kenyamanan</label>
+                        <select id="comfortLevel">
+                            <option value="minimal">Minimal</option>
+                            <option value="standar" selected>Standar</option>
+                            <option value="tinggi">Tinggi</option>
+                            <option value="premium">Premium</option>
+                        </select>
+                    </div>
+
+                    <!-- Facilities -->
+                    <div class="form-group">
+                        <label>✨ Fasilitas Penting</label>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" name="facilities" value="WiFi" checked> WiFi</label>
+                            <label><input type="checkbox" name="facilities" value="AC" checked> AC</label>
+                            <label><input type="checkbox" name="facilities" value="Toilet"> Toilet</label>
+                            <label><input type="checkbox" name="facilities" value="Power Outlet"> Power Outlet</label>
+                            <label><input type="checkbox" name="facilities" value="Makanan & Minuman"> Makanan</label>
+                        </div>
+                    </div>
+
+                    <!-- Distance -->
+                    <div class="form-group">
+                        <label>📏 Jarak Maksimal (km)</label>
+                        <input type="number" id="maxDistance" value="3" min="0.1" step="0.1">
+                    </div>
+
+                    <!-- Place Type -->
+                    <div class="form-group">
+                        <label>🏢 Tipe Tempat</label>
+                        <select id="placeType">
+                            <option value="semua">Semua Tipe</option>
+                            <option value="perpustakaan">Perpustakaan</option>
+                            <option value="kafe">Kafe</option>
+                            <option value="study_space">Study Space</option>
+                            <option value="lab">Lab Komputer</option>
+                            <option value="komunitas">Komunitas</option>
+                            <option value="outdoor">Outdoor</option>
+                        </select>
+                    </div>
+
+                    <!-- Button -->
+                    <button id="getRecommendations" class="btn btn-primary" onclick="getRecommendations()">
+                        <i class="fas fa-search"></i> Cari Rekomendasi
+                    </button>
+                </div>
+
+                <!-- Map -->
+                <div id="map" class="map-container"></div>
+            </div>
+
+            <!-- Results -->
+            <div id="resultsContainer" style="display:none; margin-top: 30px;">
+                <h3>Hasil Rekomendasi</h3>
+                <div id="recommendationsList" class="places-grid"></div>
+            </div>
+        </section>
+
+        <!-- Nearby Panel -->
+        <section id="nearby" class="panel">
+            <div class="section-title">
+                <h2><i class="fas fa-location-arrow"></i> Tempat Belajar Terdekat</h2>
+                <p>Temukan tempat belajar dalam jarak tertentu dari lokasi Anda</p>
+            </div>
+
+            <div class="nearby-controls">
+                <div class="form-group inline">
+                    <label>Jarak Maksimal (km):</label>
+                    <input type="number" id="nearbyDistance" value="2" min="0.1" step="0.1" style="width: 100px;">
+                    <button class="btn btn-secondary" onclick="getNearbyPlaces()">Cari Terdekat</button>
+                </div>
+            </div>
+
+            <div id="nearbyResults" style="display:none; margin-top: 20px;">
+                <div id="nearbyList" class="places-grid"></div>
+            </div>
+        </section>
+
+        <!-- Filter Panel -->
+        <section id="filters" class="panel">
+            <div class="section-title">
+                <h2><i class="fas fa-filter"></i> Filter Tempat Belajar</h2>
+                <p>Filter tempat belajar berdasarkan kriteria tertentu</p>
+            </div>
+
+            <div class="filter-buttons">
+                <button class="btn btn-secondary" onclick="filterByType('perpustakaan')">
+                    📚 Perpustakaan
+                </button>
+                <button class="btn btn-secondary" onclick="filterByType('kafe')">
+                    ☕ Kafe
+                </button>
+                <button class="btn btn-secondary" onclick="filterByType('study_space')">
+                    🏢 Study Space
+                </button>
+                <button class="btn btn-secondary" onclick="filterByType('lab')">
+                    💻 Lab Komputer
+                </button>
+                <button class="btn btn-secondary" onclick="filterByBudget(0)">
+                    💰 Gratis
+                </button>
+                <button class="btn btn-secondary" onclick="filterByBudget(30000)">
+                    💰 ≤ Rp 30.000
+                </button>
+                <button class="btn btn-secondary" onclick="getTopRated()">
+                    ⭐ Rating Terbaik
+                </button>
+                <button class="btn btn-secondary" onclick="getMostReviewed()">
+                    📝 Review Terbanyak
+                </button>
+            </div>
+
+            <div id="filterResults" style="display:none; margin-top: 20px;">
+                <div id="filterList" class="places-grid"></div>
+            </div>
+        </section>
+
+        <!-- Statistics Panel -->
+        <section id="stats" class="panel">
+            <div class="section-title">
+                <h2><i class="fas fa-chart-bar"></i> Statistik Sistem</h2>
+            </div>
+            <div id="statsContainer" class="stats-grid"></div>
+        </section>
+    </div>
+
+    <!-- Modal for Place Details -->
+    <div id="placeModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner" style="display:none;">
+        <div class="spinner"></div>
+        <p>Memproses...</p>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Sistem Rekomendasi Tempat Belajar Mahasiswa - Tembalang, Semarang</p>
+            <p>Berbasis Preferensi dan Lokasi untuk Mahasiswa UNDIP</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
